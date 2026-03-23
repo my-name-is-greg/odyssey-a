@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Odyssey A. - Journey Map</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300&display=swap');
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'EB Garamond', Georgia, serif;
+  background: #f5f4f0;
+  color: #1a1a1a;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* ── TOP BAR ─────────────────────────────────────────────────── */
+#topbar {
+  background: #fff;
+  border-bottom: 1px solid #ddd;
+  padding: 18px 36px;
+  display: flex;
+  align-items: baseline;
+  gap: 20px;
+  flex-shrink: 0;
+}
+#topbar h1 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.9rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: #111;
+}
+#topbar span {
+  font-size: 1rem;
+  font-style: italic;
+  color: #888;
+}
+
+/* ── MAIN LAYOUT ─────────────────────────────────────────────── */
+#main {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+}
+
+/* ── LEFT PANEL: circle map ──────────────────────────────────── */
+#map-panel {
+  width: 420px;
+  flex-shrink: 0;
+  background: #fff;
+  border-right: 1px solid #ddd;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+#map-panel svg {
+  width: 100%;
+  height: auto;
+  max-width: 380px;
+}
+
+.node-group {
+  cursor: pointer;
+}
+.node-group circle.dot {
+  transition: r 0.15s, filter 0.15s;
+}
+.node-group:hover circle.dot {
+  filter: brightness(1.25);
+}
+.node-group.active circle.dot {
+  filter: drop-shadow(0 0 6px currentColor);
+}
+.node-label {
+  font-family: 'EB Garamond', Georgia, serif;
+  pointer-events: none;
+  transition: opacity 0.15s;
+}
+
+/* ── RIGHT PANEL: card ───────────────────────────────────────── */
+#card-panel {
+  flex: 1;
+  overflow-y: auto;
+  padding: 48px 60px;
+  display: flex;
+  flex-direction: column;
+}
+
+#placeholder {
+  margin: auto;
+  text-align: center;
+  color: #aaa;
+  font-style: italic;
+  font-size: 1.2rem;
+}
+
+#stop-card {
+  display: none;
+  max-width: 720px;
+  width: 100%;
+  margin: 0 auto;
+  animation: fadein 0.25s ease;
+}
+
+@keyframes fadein {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.card-top-bar {
+  height: 5px;
+  border-radius: 4px 4px 0 0;
+}
+
+.card-inner {
+  background: #fff;
+  border: 1.5px solid #ddd;
+  border-top: none;
+  border-radius: 0 0 10px 10px;
+  padding: 36px 44px 40px;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.07);
+}
+
+.card-stop-number {
+  font-size: 0.8rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+
+.card-stop-name {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 2.6rem;
+  font-weight: 600;
+  color: #111;
+  line-height: 1.1;
+  margin-bottom: 4px;
+}
+
+.card-stop-subtitle {
+  font-size: 0.95rem;
+  font-style: italic;
+  letter-spacing: 0.06em;
+  margin-bottom: 24px;
+}
+
+.card-divider {
+  border: none;
+  border-top: 1px solid #e8e8e8;
+  margin-bottom: 24px;
+}
+
+.card-body p {
+  font-size: 1.15rem;
+  line-height: 1.85;
+  color: #222;
+  margin-bottom: 18px;
+}
+.card-body p:last-child { margin-bottom: 0; }
+.card-body strong { font-weight: 600; }
+.card-body em { font-style: italic; }
+
+/* ── NAV ARROWS ──────────────────────────────────────────────── */
+#nav-arrows {
+  display: none;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 36px;
+  padding-top: 24px;
+  border-top: 1px solid #eee;
+  max-width: 720px;
+  width: 100%;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.nav-btn {
+  background: none;
+  border: 1.5px solid #ccc;
+  border-radius: 6px;
+  padding: 10px 20px;
+  font-family: 'EB Garamond', serif;
+  font-size: 1rem;
+  color: #444;
+  cursor: pointer;
+  transition: all 0.15s;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.nav-btn:hover {
+  border-color: #999;
+  color: #111;
+  background: #f9f9f9;
+}
+.nav-btn:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+.nav-btn span.arrow { font-size: 1.1rem; }
+
+#stop-counter {
+  font-size: 0.95rem;
+  color: #aaa;
+  font-style: italic;
+}
+
+/* ── FOOTER QUOTE ────────────────────────────────────────────── */
+#map-footer {
+  padding: 14px 20px 0;
+  text-align: center;
+  font-size: 0.78rem;
+  font-style: italic;
+  color: #bbb;
+  line-height: 1.5;
+}
+</style>
+</head>
+<body>
+
+<div id="topbar">
+  <h1>ODYSSEY&thinsp;A.</h1>
+  <span>An Odyssey to Nowhere &nbsp;·&nbsp; Kerry, Ireland, Winter 1914</span>
+</div>
+
+<div id="main">
+
+  <!-- ── LEFT: circle map ───────────────────────────────────── -->
+  <div id="map-panel">
+    <svg id="circle-svg" viewBox="-300 -300 600 600" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arr" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto">
+          <path d="M0,1 L0,6 L7,3.5 z" fill="#bbb"/>
+        </marker>
+      </defs>
+
+      <!-- guide circle -->
+      <circle cx="0" cy="0" r="200" fill="none" stroke="#e8e8e8" stroke-width="1.5"/>
+
+      <!-- path arrows (drawn between each stop) -->
+      <g id="path-arrows" stroke="#ddd" stroke-width="1" fill="none" marker-end="url(#arr)"></g>
+
+      <!-- nodes rendered by JS -->
+      <g id="nodes"></g>
+
+      <!-- centre -->
+      <text y="-10" text-anchor="middle" fill="#555" font-size="13" font-weight="600"
+            font-family="'Cormorant Garamond', serif" letter-spacing="3">ODYSSEY A.</text>
+      <text y="10" text-anchor="middle" fill="#aaa" font-size="9.5" font-style="italic"
+            font-family="'EB Garamond', serif">Click a stop to read</text>
+    </svg>
+    <div id="map-footer">"Hell goes round and round. In shape it is circular, and by nature it is interminable, repetitive, and nearly unbearable." -- Flann O'Brien, <em>The Third Policeman</em></div>
+  </div>
+
+  <!-- ── RIGHT: card panel ─────────────────────────────────── -->
+  <div id="card-panel">
+    <div id="placeholder">← Select a stop from the map</div>
+
+    <div id="stop-card">
+      <div class="card-top-bar" id="card-bar"></div>
+      <div class="card-inner">
+        <div class="card-stop-number" id="card-number"></div>
+        <div class="card-stop-name"   id="card-name"></div>
+        <div class="card-stop-subtitle" id="card-subtitle"></div>
+        <hr class="card-divider">
+        <div class="card-body" id="card-body"></div>
+      </div>
+    </div>
+
+    <div id="nav-arrows">
+      <button class="nav-btn" id="btn-prev"><span class="arrow">←</span> Previous</button>
+      <span id="stop-counter"></span>
+      <button class="nav-btn" id="btn-next">Next <span class="arrow">→</span></button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const stops = [
+  {
+    name: "Kerry, Ireland",
+    subtitle: "Home · Departure",
+    color: "#2e7d4f",
+    home: true,
+    body: `
+      <p>Aodh is broke and isolated in Kerry, farm failing, friends gone to America, feeling increasingly alone. He waits for Domhnall at a trad session; Domhnall owes him back pay and has stood him up a hundred times before. On a dark, rainy road home, a Trickster God offers him a coin toss: heads means a new start, tails means stay. He calls heads and wins, walks away with a fresh jacket and boots.</p>
+      <p>He arrives home to find his own wake underway. Domhnall has told the town that Aodh waylaid him on the road and robbed him of his boots and coat. The town believes Domhnall. His family believes Domhnall. Aodh desperately attempts to stay, but is shunned by everyone around him.</p>
+      <p>In a show of extraordinary public generosity, Domhnall volunteers to take Aodh to America and set him up with friends there. The town loves him for it. Aodh is loaded into a debt he never agreed to, placed in a carriage with a blind coachman who lays out the plan (essentially Tiresias from <em>The Odyssey</em>) and driven to Cobh to board a ship.</p>
+    `
+  },
+  {
+    name: "The Ships",
+    subtitle: "Three Atlantic Crossings",
+    color: "#1a5a96",
+    home: false,
+    body: `
+      <p><strong>I. Kerry → Greenland.</strong> Accidentally placed in first class, sharing a cabin with the menacing Fiachra, whose name means "raven," "pursuer," "hunter." Fiachra drags him to first-class banquets where the wealthy speak of Domhnall with admiration and respect. When Aodh tries to explain the mix-up to a porter, the porter accuses him of forgery and fraud and threatens to put him in the brig. The entire ship must disembark early due to U-boat activity.</p>
+      <p><strong>II. Greenland → Nova Scotia.</strong> Placed on a hospital ship of wounded soldiers. People keep addressing him as a doctor and putting him in dire situations he cannot handle. Unable to actually help, he gives the soldiers compassion instead. Eventually he is found out. He is jailed, again for something he did not do. Stranded in Nova Scotia for the winter.</p>
+      <p><strong>III. Nova Scotia → NYC.</strong> Boards a small fishing boat. A brutal storm hits. Every man for himself: the crew abandons him to die. He survives. The drowned captain and crew will resurface later at the Erie Canal, where Aodh is accused of having abandoned them.</p>
+    `
+  },
+  {
+    name: "Ellis Island",
+    subtitle: "Processing & Quarantine",
+    color: "#6a3a96",
+    home: false,
+    body: `
+      <p>The intake agent shortens his name to "A." and drops his surname entirely. He is informed, as settled fact, that he is now four years older and several inches shorter than he believed. This is true in the world of the novel. Everywhere he arrives in America, a package is waiting addressed to "Aodh." He cannot prove he is Aodh, so strangers collect them.</p>
+      <p>A. is placed in indefinite quarantine. A revolving door of officials and doctors visits him, never the same one twice, none knowing why he is detained, none able to release him without authorisation. He falls into a quiet, unconsummated attachment with Bronagh, a woman also held in quarantine. Her name literally means "sorrow"; in Irish mythology she warned sailors of danger on the coast. Their relationship is cool and emotionally distant, as in Irish Modernism. They never become romantically involved.</p>
+      <p>A. is finally released when Domhnall, who is overseeing immigration intake as a bureaucrat, signs off on the paperwork. There is a portrait of Domhnall on the wall of the intake hall, though A. does not encounter him directly.</p>
+    `
+  },
+  {
+    name: "New York City",
+    subtitle: "The City",
+    color: "#963a3a",
+    home: false,
+    body: `
+      <p>Fiachra, last seen on the first ship, gets A. a hotel room, at terrible cost. Every door A. opens leads somewhere wrong: extravagant ballrooms, decaying churches, busy offices, funeral parlors. He is trying to save enough money to head west and be done with all of it.</p>
+      <p>He becomes valet to Heinrich, a name once reserved for German aristocracy, now overwhelmingly common: old-money name on a new-money man, a symbol of power that no longer means anything. Heinrich is a wealthy prospector who is never satisfied with A.'s work and drags him to parties as a novelty and conversation piece. A. never fits in. He can't understand the German.</p>
+      <p>Heinrich reports to a powerful boss whose identity is never confirmed but is almost certainly Domhnall. A.'s failures are relayed upward. Through Heinrich, the boss orders A. to the Hudson Valley, where he can serve in the army and "become a serious man." The night before he leaves, A. lies awake thinking about all the places in the world he will never see, and how they will pleasantly continue to exist without him.</p>
+    `
+  },
+  {
+    name: "Hudson Valley",
+    subtitle: "The War",
+    color: "#966a1a",
+    home: false,
+    body: `
+      <p>A nightmarish, supernatural boot camp. Domhnall is now a General. Heinrich echoes the sentiment: this will be good for A.'s character, he will "learn something." The place is scary, spooky, wrong in ways that are hard to name.</p>
+      <p>Every day, recruits are picked at random and made to fight one another to near-death for "training." No one quite dies. They suffer critical, near-mortal injuries that leave them in a supernatural trance. They are buried, but so they can come back. Throughout the war, men crawl out of the dirt only to be buried again.</p>
+      <p>A. is placed with the soldiers from the hospital ship, who respect him for the compassion he showed them when they were wounded. He bonds with them deeply. He is injured in battle, buried, and digs himself free. He deserts. The following morning, Domhnall inspects the troops and finds A. missing. A. is now a wanted deserter.</p>
+    `
+  },
+  {
+    name: "Albany",
+    subtitle: "The Good Life",
+    color: "#1a6a96",
+    home: false,
+    body: `
+      <p>Albany is wholly European: castles, extraordinary wealth, nothing American about it. A. is taken in by the de Wendel family, a dynasty of enormous wealth (in real life, a French steel empire hated by the public for their extravagance). Unlike Heinrich, the de Wendels give A. genuine status and respect. For the first time, he has something like a life.</p>
+      <p>Bronagh is one of the de Wendels' cooks in the servant quarters. She has a son, George, born out of wedlock. She tells A. that George is his, which is plainly impossible, since their relationship was never consummated and George is eight years old. A. and George grow close regardless. George's name carries weight: King George was the English king in 1914, the first to face the Irish Home Rule crisis.</p>
+      <p>Aware of A.'s homesickness, the de Wendels commission a full-scale replica of his Kerry hometown to be built on their estate. It is a ghost town, accurate and completely dead. A. tells George about his voyage and admits he is unhappy in the recreated town. George betrays him: tells the de Wendels that A. is ungrateful, a deserter, and a fraud. The de Wendels condemn him. A. appeals to the governor of Albany and waits weeks for an audience. The governor is Domhnall. He refuses to intervene. A. has "learned nothing." He sends him to dig the Erie Canal, whose construction will end in 1918 and be immediately replaced by railroads, making the labour pointless from the outset.</p>
+    `
+  },
+  {
+    name: "Erie Canal",
+    subtitle: "The Canals",
+    color: "#7a5020",
+    home: false,
+    body: `
+      <p>Grueling, disgusting work alongside the soldiers from the Hudson Valley. A fever begins to separate A. from reality; he is no longer certain what he is seeing is real. While digging, he unearths the sunken fishing boat from his Nova Scotia crossing, impossibly buried in the mud, nowhere near the sea. He leaves his post to report it.</p>
+      <p>The construction manager orders the entire workforce to excavate the boat while A. is detained for "questioning" about his responsibility in its sinking, even though he did nothing, and there is no reason the boat should be there. During his detention, there is a cave-in. People die. A. is blamed. All wages owed to him are suspended. He is paid nothing.</p>
+      <p>He is locked in a rusting, detached train caboose sitting in a field. Also detained inside is a hermit, imprisoned for heresy, who says nothing at first, then takes care of A. as the fever worsens, and prophesies the future of America in elevated, archaic language. Heinrich arrives to inspect the canals, now with Bronagh as his wife and George calling him "Dad." The news devastates A. The cave-in scandal threatens to ruin Heinrich's boss entirely, and the blame rests entirely on A.</p>
+    `
+  },
+  {
+    name: "The Dream",
+    subtitle: "Fever Vision",
+    color: "#3a3a80",
+    home: false,
+    body: `
+      <p>Trippy, strange, and utterly still. The sun and the moon are both out simultaneously, both too close to the Earth. The sea has dried up entirely; rusting ships lie half-sunk in the cracked dirt where it used to be. The grass is brown and dead. Livestock decays in the fields.</p>
+      <p>A. watches a version of himself from a distance, old, alone, in his abandoned village, completely unreachable. He watches himself dig holes and eat grass. He has become a hermit in his own hometown. The village around him has been abandoned by everyone else.</p>
+      <p>A. wakes from the fever. The hermit in the caboose is gone. Heinrich has him put on a train to Buffalo, where he will stand trial.</p>
+    `
+  },
+  {
+    name: "Buffalo",
+    subtitle: "The Trial",
+    color: "#8a2a2a",
+    home: false,
+    body: `
+      <p>Everyone A. has ever met in America is in Buffalo, and they are all thriving. The soldiers are captains of industry and politicians. Heinrich has made millions from the canals. Bronagh and George are settled and comfortable. The entire village from Kerry is here. Domhnall is running for president of the United States. His attachment to A. is his great scandal. Posters of Domhnall cover every surface.</p>
+      <p>In the presidential debate, Domhnall's opponent seems to support Domhnall more than himself, but leaves open the suggestion that America cannot fully trust Domhnall until something is resolved about A.</p>
+      <p>A show trial. Every person A. has encountered testifies against him. Domhnall is simultaneously the one making the case against him and the judge presiding over it. He is found guilty of "learning nothing." Domhnall sentences him to expulsion from America and quotes Homer directly: <em>"Even a fool learns, once it hits him."</em></p>
+      <p>A. is loaded onto a ghost ocean liner, enormous, crew nowhere to be seen, no other passengers, and sent home across the Atlantic.</p>
+    `
+  },
+  {
+    name: "The Return",
+    subtitle: "The Ghost Ship",
+    color: "#1a4a7a",
+    home: false,
+    body: `
+      <p>A gigantic ocean liner. No crew visible. No passengers. A. crosses the Atlantic entirely alone, in silence, going back the way he came.</p>
+    `
+  },
+  {
+    name: "Cork / Kerry, Ireland",
+    subtitle: "Home · Return",
+    color: "#2e7d4f",
+    home: true,
+    body: `
+      <p>He arrives home and the village is empty. He squats in a shack. At least he is alone. He picks himself up and moves to Cork. People will not accept that he is Irish; his accent has changed into something they don't recognise. He is neither Irish nor American now.</p>
+      <p>He hears music for the first time since he left. He doesn't recognise it. The words are incomprehensible. It sounds discordant, wrong, horrible. Everyone around him is clapping, dancing, having the time of their lives.</p>
+      <p>In the pub, he is flanked by the Stranger and the Trickster God. They ask him what he's learned. Whether he's built character. Whether he has achieved his dreams. Whether he is a serious man now. He says no. There was nothing to learn, and God is a vengeful God. This answer satisfies them completely, and they leave him alone.</p>
+      <p>The music finally drives him mad. He gets up and steps outside into a terrible storm. He doesn't know how to get home. On the horizon, where no ship should be, where no ship could possibly be, the phantom ocean liner floats in the dark, lit up, waiting. It is the only light he can see.</p>
+    `
+  }
+];
+
+const N = stops.length;
+const R = 200;
+
+// ── Build SVG nodes & arrows ─────────────────────────────────────────────────
+const nodesG  = document.getElementById('nodes');
+const arrowsG = document.getElementById('path-arrows');
+
+function angle(i) {
+  return Math.PI / 2 - (2 * Math.PI * i / N);
+}
+function pt(i, r) {
+  const a = angle(i);
+  return { x: r * Math.cos(a), y: -r * Math.sin(a) };
+}
+
+// Arrows
+for (let i = 0; i < N; i++) {
+  const p0 = pt(i, R * 0.94);
+  const p1 = pt((i + 1) % N, R * 0.94);
+  const mx = (p0.x + p1.x) / 2;
+  const my = (p0.y + p1.y) / 2;
+  // control point pulled slightly toward centre for arc effect
+  const cx = mx * 0.78, cy = my * 0.78;
+  const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  path.setAttribute('d', `M${p0.x},${p0.y} Q${cx},${cy} ${p1.x},${p1.y}`);
+  path.setAttribute('stroke', '#ddd');
+  path.setAttribute('stroke-width', '1.2');
+  path.setAttribute('fill', 'none');
+  path.setAttribute('marker-end', 'url(#arr)');
+  arrowsG.appendChild(path);
+}
+
+// Nodes
+stops.forEach((s, i) => {
+  const pos = pt(i, R);
+  const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+  g.setAttribute('transform', `translate(${pos.x},${pos.y})`);
+  g.setAttribute('class', 'node-group');
+  g.dataset.index = i;
+
+  // Outer ring for home stops
+  if (s.home) {
+    const ring = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    ring.setAttribute('r', '24');
+    ring.setAttribute('fill', 'none');
+    ring.setAttribute('stroke', s.color);
+    ring.setAttribute('stroke-width', '2');
+    ring.setAttribute('opacity', '0.4');
+    g.appendChild(ring);
+  }
+
+  // Main dot
+  const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+  dot.setAttribute('class', 'dot');
+  dot.setAttribute('r', s.home ? '20' : '16');
+  dot.setAttribute('fill', s.color);
+  g.appendChild(dot);
+
+  // Number / icon
+  const num = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+  num.setAttribute('text-anchor', 'middle');
+  num.setAttribute('dominant-baseline', 'middle');
+  num.setAttribute('fill', 'white');
+  num.setAttribute('font-size', s.home ? '14' : '11');
+  num.setAttribute('font-weight', 'bold');
+  num.setAttribute('font-family', "'EB Garamond', serif");
+  num.setAttribute('pointer-events', 'none');
+  num.textContent = s.home ? '⌂' : String(i + 1);
+  g.appendChild(num);
+
+  // Label
+  const lbl = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+  lbl.setAttribute('class', 'node-label');
+  lbl.setAttribute('text-anchor', 'middle');
+  lbl.setAttribute('fill', s.color);
+  lbl.setAttribute('font-size', '10');
+  lbl.setAttribute('font-family', "'EB Garamond', Georgia, serif");
+  lbl.setAttribute('font-weight', '600');
+
+  // Position label above or below based on Y
+  const labelOffset = pos.y < 0 ? -30 : 30;
+  lbl.setAttribute('y', String(labelOffset));
+
+  // Short name for map
+  const shortNames = [
+    'KERRY', 'THE SHIPS', 'ELLIS ISLAND', 'NYC',
+    'HUDSON VALLEY', 'ALBANY', 'ERIE CANAL',
+    'THE DREAM', 'BUFFALO', 'THE RETURN', 'CORK / KERRY'
+  ];
+  lbl.textContent = shortNames[i];
+  g.appendChild(lbl);
+
+  g.addEventListener('click', () => selectStop(i));
+  nodesG.appendChild(g);
+});
+
+// ── Select stop ───────────────────────────────────────────────────────────────
+let currentIndex = -1;
+
+function selectStop(i) {
+  currentIndex = i;
+  const s = stops[i];
+
+  // Update circle: reset all, highlight active
+  document.querySelectorAll('.node-group').forEach((g, idx) => {
+    g.classList.toggle('active', idx === i);
+    const dot = g.querySelector('circle.dot');
+    dot.setAttribute('r', stops[idx].home ? '20' : '16');
+    if (idx === i) {
+      dot.setAttribute('r', stops[idx].home ? '23' : '19');
+      dot.setAttribute('filter', 'url(#glow)');
+    } else {
+      dot.removeAttribute('filter');
+    }
+  });
+
+  // Populate card
+  document.getElementById('card-number').textContent = `Stop ${i + 1} of ${N}`;
+  document.getElementById('card-number').style.color = s.color;
+  document.getElementById('card-name').textContent = s.name;
+  document.getElementById('card-subtitle').textContent = s.subtitle;
+  document.getElementById('card-subtitle').style.color = s.color;
+  document.getElementById('card-bar').style.background = s.color;
+  document.getElementById('card-bar').style.borderColor = s.color;
+  document.getElementById('card-body').innerHTML = s.body;
+
+  // Border colour
+  document.querySelector('.card-inner').style.borderColor = s.color + '55';
+
+  // Show card, hide placeholder
+  document.getElementById('placeholder').style.display = 'none';
+  document.getElementById('stop-card').style.display = 'block';
+  document.getElementById('nav-arrows').style.display = 'flex';
+
+  // Scroll to top of card panel
+  document.getElementById('card-panel').scrollTo({ top: 0, behavior: 'smooth' });
+
+  // Update nav
+  document.getElementById('btn-prev').disabled = (i === 0);
+  document.getElementById('btn-next').disabled = (i === N - 1);
+  document.getElementById('stop-counter').textContent = `${i + 1} / ${N}`;
+}
+
+document.getElementById('btn-prev').addEventListener('click', () => {
+  if (currentIndex > 0) selectStop(currentIndex - 1);
+});
+document.getElementById('btn-next').addEventListener('click', () => {
+  if (currentIndex < N - 1) selectStop(currentIndex + 1);
+});
+
+// Keyboard navigation
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+    if (currentIndex < N - 1) selectStop(currentIndex + 1);
+  } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+    if (currentIndex > 0) selectStop(currentIndex - 1);
+  }
+});
+
+// Start on stop 1
+selectStop(0);
+</script>
+</body>
+</html>
